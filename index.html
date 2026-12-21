@@ -169,6 +169,10 @@
 	/* 4. Баннер-афиша №1 — на всю ширину без отступов */
 	.izba-top-banner { display: block; width: 100%; margin: 0; line-height: 0; }
 	.izba-top-banner img { display: block; width: 100%; height: auto; }
+
+	/* 5a. Зимние постеры — по центру, одинаковой ширины, вплотную друг к другу */
+	.izba-winter-posters { display: block; width: 100%; max-width: 720px; margin: 0 auto; line-height: 0; }
+	.izba-winter-posters img { display: block; width: 100%; height: auto; margin: 0; }
 	</style>
 
 	<!-- ===== БАЗОВЫЕ СКРИПТЫ (нужны теме до загрузки страницы) ===== -->
@@ -393,11 +397,19 @@
 	<div id="content" class="site-content">
 
 		<!-- ==========================================================================
-		     5. БАННЕР-АФИША №2 — постер концерта (Sergey Kurmaev, суббота 5 декабря, 7 PM)
+		     5. БАННЕР-АФИША №2 — постер концерта (Sergey Kurmaev, суббота 26 декабря, 6 PM)
 		     После концерта замените картинку на новую афишу или удалите этот блок целиком.
 		     ========================================================================== -->
 		<div class="izba-event-poster">
-			<img src="uploads/2026/12/Kurmaev-12-05-26.png" loading="eager" alt="Izba live music: Sergey Kurmaev, live piano &amp; vocals, Saturday December 5, 7 PM. Free admission.">
+			<img src="uploads/2026/12/Sergey-Kurmaev-12-26-26.PNG" loading="eager" alt="Izba live music: Sergey Kurmaev, live piano &amp; vocals, Saturday December 26, 6 PM. Free admission.">
+		</div>
+
+		<!-- ==========================================================================
+		     5a. ЗИМНИЕ ПОСТЕРЫ — сразу под афишей, две картинки вплотную друг к другу
+		     ========================================================================== -->
+		<div class="izba-winter-posters">
+			<img src="uploads/2026/12/IZBA_Holiday_Cream_22x28.png" loading="eager" alt="Izba Christmas &amp; New Year's holiday pre-orders: salads and appetizers, main dishes and sides, homemade desserts. Call 818.388.1728 or DM us on Instagram. 241 N Brand Blvd, Glendale, CA.">
+			<img src="uploads/2026/12/Special%20winter%20Izba%20.png" loading="eager" alt="Izba Winter Specials: Herring Under a Fur Coat $16.95, Homemade Beef Kholodets $18.95, Mini Blinis with Red Caviar $16.50, Homemade Cherry Vareniki $16.95. Seasonal drink: Homemade Berry Compote $5.95.">
 		</div>
 
 		<div class="main">
