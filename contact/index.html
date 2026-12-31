@@ -372,11 +372,11 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 	</div>
 	<div class="res-row">
 		<div class="res-col">
-			<p><span class="form-input-wrap" data-name="res-date"><input class="form-input" aria-required="true" aria-invalid="false" value="" type="date" name="res-date" /></span>
+			<p><span class="form-input-wrap" data-name="res-date"><input class="form-input" id="izba-date-view" type="text" readonly autocomplete="off" placeholder="Select Date" aria-label="Reservation date" aria-required="true" aria-haspopup="dialog" aria-expanded="false" aria-controls="izba-calendar" /><input type="hidden" id="izba-date" name="res-date" value="" /><span class="izba-calendar" id="izba-calendar" role="dialog" aria-label="Choose a date" hidden></span></span>
 			</p>
 		</div>
 		<div class="res-col">
-			<p><span class="form-input-wrap" data-name="res-time"><select class="form-input" aria-required="true" aria-invalid="false" name="res-time"><option value="10:00 AM">10:00 AM</option><option value="11:00 AM">11:00 AM</option><option value="12:00 PM">12:00 PM</option><option value="1:00 PM">1:00 PM</option><option value="2:00 PM">2:00 PM</option><option value="3:00 PM">3:00 PM</option><option value="4:00 PM">4:00 PM</option><option value="5:00 PM">5:00 PM</option><option value="6:00 PM">6:00 PM</option><option value="7:00 PM">7:00 PM</option><option value="8:00 PM">8:00 PM</option><option value="9:00 PM">9:00 PM</option></select></span>
+			<p><span class="form-input-wrap" data-name="res-time"><select class="form-input" id="izba-time" required aria-label="Reservation time" aria-required="true" aria-invalid="false" name="res-time"><option value="">Select Date First</option></select></span>
 			</p>
 		</div>
 	</div>
@@ -386,6 +386,9 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 			</p>
 		</div>
 	</div>
+	<p class="izba-res-error" id="izba-res-error" role="alert" hidden></p>
+	<p class="izba-res-note">Please note: your reservation is confirmed only after you receive a confirmation from the restaurant.</p>
+	<noscript><p class="izba-res-note">To reserve a table, please call us at 818-388-1728.</p></noscript>
 	<div class="res-submit">
 		<p><input class="form-input" type="submit" value="Request Table" />
 		</p>
@@ -443,6 +446,26 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
  }
  .res-submit input:hover { background: #333; }
 
+ /* Уведомление о подтверждении брони и сообщение об ошибке */
+ .res-form-container .izba-res-note { margin: 0 0 20px; text-align: center; font-size: 15px; line-height: 1.5; }
+ .res-form-container .izba-res-error { margin: 0 0 15px; text-align: center; font-size: 15px; line-height: 1.5; color: #a3121f; }
+ .res-form-container .izba-res-error[hidden] { display: none; }
+
+ /* Календарь бронирования */
+ .res-form-container [data-name="res-date"] { position: relative; display: block; }
+ .res-form-container #izba-date-view { cursor: pointer; }
+ .izba-calendar { position: absolute; z-index: 50; top: calc(100% + 6px); left: 0; width: 300px; max-width: 100%; padding: 12px; box-sizing: border-box; background: #fff; color: #000; border: 1px solid #ccc; box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+ .izba-calendar[hidden] { display: none; }
+ .izba-calendar .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 16px; font-weight: bold; }
+ .izba-calendar .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+ .izba-calendar .cal-dow { font-size: 12px; line-height: 28px; color: #666; }
+ .izba-calendar button { display: block; width: 100%; min-width: 0; height: 36px; margin: 0; padding: 0; border: none; border-radius: 0; background: transparent; color: #000; font: inherit; font-size: 15px; line-height: 36px; letter-spacing: 0; cursor: pointer; box-shadow: none; }
+ .izba-calendar .cal-head button { width: 36px; font-size: 22px; }
+ .izba-calendar button:hover, .izba-calendar button:focus-visible { background: #eee; color: #000; outline: 1px solid #000; }
+ .izba-calendar button[aria-pressed="true"] { background: #000; color: #fff; }
+ .izba-calendar button:disabled { background: transparent; color: #bbb; outline: none; cursor: not-allowed; }
+ .izba-calendar .cal-grid button:disabled { text-decoration: line-through; }
+
  /* Mobile */
  @media (max-width: 480px) { 
  .res-col { flex: 1 1 100%; min-width: 100%; }
@@ -450,6 +473,189 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
  }
 </style>
 </form>
+
+<!-- =====================================================================
+     ПРАЗДНИКИ И ОСОБЫЕ ДНИ ДЛЯ БРОНИРОВАНИЯ
+     Одна строка = один день. Дата пишется так: год-месяц-день.
+
+     Ресторан закрыт весь день:
+         "2027-01-01": "closed",
+     Особые часы работы (часы РАБОТЫ, последняя бронь будет за час до закрытия):
+         "2026-12-31": "9 AM - 3 PM",
+
+     Строки добавлять между фигурными скобками { }.
+     В конце каждой строки нужна запятая.
+     Дни, которых нет в списке, работают по обычному графику.
+     ===================================================================== -->
+<script>
+window.IZBA_SPECIAL_DAYS = {
+
+};
+</script>
+
+<script>
+(function () {
+	/* ОБЫЧНЫЙ ГРАФИК РАБОТЫ ДЛЯ БРОНИРОВАНИЯ */
+	var WEEK = [
+		"9 AM - 5 PM",   /* воскресенье */
+		"closed",        /* понедельник */
+		"9 AM - 5 PM",   /* вторник */
+		"9 AM - 5 PM",   /* среда */
+		"9 AM - 5 PM",   /* четверг */
+		"9 AM - 10 PM",  /* пятница */
+		"9 AM - 10 PM"   /* суббота */
+	];
+	var STEP = 30;             /* интервал бронирования, минут */
+	var LAST_BEFORE_CLOSE = 60; /* последняя бронь за столько минут до закрытия */
+	var ZONE = "America/Los_Angeles"; /* время Глендейла */
+
+	var SPECIAL = window.IZBA_SPECIAL_DAYS || {};
+	var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+	var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+	var form = document.querySelector("#izba-reservation-form form");
+	var view = document.getElementById("izba-date-view");
+	var field = document.getElementById("izba-date");
+	var cal = document.getElementById("izba-calendar");
+	var time = document.getElementById("izba-time");
+	var error = document.getElementById("izba-res-error");
+	var shown = null; /* месяц, открытый в календаре: {y, m} */
+
+	function pad(n) { return (n < 10 ? "0" : "") + n; }
+	function iso(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+	function split(date) { var p = date.split("-"); return { y: +p[0], m: p[1] - 1, d: +p[2] }; }
+	function weekday(date) { var p = split(date); return new Date(Date.UTC(p.y, p.m, p.d)).getUTCDay(); }
+
+	/* Текущие дата и время в Глендейле */
+	function now() {
+		var o = {};
+		new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+			.formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
+		return { date: o.year + "-" + o.month + "-" + o.day, minutes: (o.hour % 24) * 60 + +o.minute };
+	}
+
+	function minutes(text) {
+		var m = /^\s*(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*$/i.exec(text || "");
+		return m ? (m[1] % 12 + (m[3].toLowerCase() === "p" ? 12 : 0)) * 60 + +(m[2] || 0) : NaN;
+	}
+	function label(min) {
+		var h = Math.floor(min / 60);
+		return (h % 12 || 12) + ":" + pad(min % 60) + (h < 12 ? " AM" : " PM");
+	}
+
+	/* Все доступные времена для даты (пустой список = бронировать нельзя) */
+	function slots(date) {
+		var t = now(), list = [];
+		if (date < t.date) return list;
+		var hours = Object.prototype.hasOwnProperty.call(SPECIAL, date) ? SPECIAL[date] : WEEK[weekday(date)];
+		var part = String(hours).split(/[-\u2013\u2014]/);
+		var from = minutes(part[0]), to = minutes(part[1]) - LAST_BEFORE_CLOSE;
+		for (var m = from; m <= to; m += STEP) {
+			if (date > t.date || m > t.minutes) list.push(label(m));
+		}
+		return list;
+	}
+
+	function fillTimes() {
+		var old = time.value, list = field.value ? slots(field.value) : [];
+		time.innerHTML = "";
+		time.add(new Option(field.value ? "Select Time" : "Select Date First", ""));
+		list.forEach(function (s) { time.add(new Option(s, s)); });
+		time.value = list.indexOf(old) > -1 ? old : "";
+	}
+
+	function showError(text) { error.textContent = text; error.hidden = !text; }
+
+	function button(text, name, off, click) {
+		var b = document.createElement("button");
+		b.type = "button"; b.textContent = text; b.setAttribute("aria-label", name);
+		b.disabled = off; b.addEventListener("click", click);
+		return b;
+	}
+	function el(cls, text) {
+		var e = document.createElement("span");
+		e.className = cls; if (text) e.textContent = text;
+		return e;
+	}
+
+	function draw() {
+		var today = split(now().date), y = shown.y, m = shown.m;
+		cal.innerHTML = "";
+		var head = el("cal-head");
+		head.appendChild(button("\u2039", "Previous month", y * 12 + m <= today.y * 12 + today.m, function () { move(-1); }));
+		head.appendChild(el("", MONTHS[m] + " " + y));
+		head.appendChild(button("\u203A", "Next month", false, function () { move(1); }));
+		cal.appendChild(head);
+
+		var grid = el("cal-grid");
+		DAYS.forEach(function (d) { grid.appendChild(el("cal-dow", d.slice(0, 2))); });
+		for (var i = weekday(iso(y, m, 1)); i > 0; i--) grid.appendChild(el(""));
+		var count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+		for (var d = 1; d <= count; d++) (function (d) {
+			var date = iso(y, m, d);
+			var b = button(d, DAYS[weekday(date)] + ", " + MONTHS[m] + " " + d, !slots(date).length, function () { choose(date); });
+			b.setAttribute("aria-pressed", String(date === field.value));
+			grid.appendChild(b);
+		})(d);
+		cal.appendChild(grid);
+	}
+	function move(step) {
+		var n = shown.y * 12 + shown.m + step;
+		shown = { y: Math.floor(n / 12), m: n % 12 };
+		draw();
+		var b = cal.querySelectorAll(".cal-head button")[step < 0 ? 0 : 1];
+		(b.disabled ? cal.querySelectorAll(".cal-head button")[1] : b).focus();
+	}
+	function open() {
+		var p = split(field.value || now().date);
+		shown = { y: p.y, m: p.m };
+		draw(); cal.hidden = false; view.setAttribute("aria-expanded", "true");
+	}
+	function close() { cal.hidden = true; view.setAttribute("aria-expanded", "false"); }
+	function choose(date) {
+		var p = split(date);
+		field.value = date;
+		view.value = DAYS[weekday(date)].slice(0, 3) + ", " + MONTHS[p.m].slice(0, 3) + " " + p.d + ", " + p.y;
+		showError(""); fillTimes(); close(); view.focus();
+	}
+
+	view.addEventListener("click", function () { cal.hidden ? open() : close(); });
+	view.addEventListener("keydown", function (e) {
+		if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+			e.preventDefault();
+			if (cal.hidden) open();
+			var b = cal.querySelector(".cal-grid button:not(:disabled)");
+			if (b) b.focus();
+		}
+	});
+	form.addEventListener("keydown", function (e) {
+		if (e.key === "Escape" && !cal.hidden) { close(); view.focus(); }
+	});
+	document.addEventListener("click", function (e) {
+		if (!cal.hidden && e.target !== view && e.target.isConnected && !cal.contains(e.target)) close();
+	});
+	time.addEventListener("change", function () { showError(""); });
+
+	/* Последняя проверка перед отправкой: страница могла быть открыта давно */
+	form.addEventListener("submit", function (e) {
+		var text = "";
+		if (!field.value) text = "Please select a date.";
+		else if (slots(field.value).indexOf(time.value) < 0) {
+			text = "This time is no longer available. Please select another date or time.";
+			fillTimes();
+		}
+		showError(text);
+		if (text) e.preventDefault();
+	});
+
+	/* Возврат на страницу кнопкой "Назад" */
+	window.addEventListener("pageshow", function () {
+		if (field.value && slots(field.value).length) choose(field.value);
+		else { field.value = ""; view.value = ""; fillTimes(); }
+		view.blur();
+	});
+})();
+</script>
 </div>
 </div>
             </div>				</div>
